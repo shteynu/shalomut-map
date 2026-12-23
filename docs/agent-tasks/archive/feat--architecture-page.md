@@ -5,8 +5,8 @@
 - Branch: `feat/architecture-page`
 - Base branch: `main`
 - Base commit: `07c35c5`
-- Current HEAD: the commit that adds this file; see `git log -1`
-- Status: implemented, verified locally and committed; not pushed
+- Final commit: `e0a2576`; merged to `main` as `cf98fe2` through pull request 18
+- Status: completed and landed on `main`
 - Last updated: 2026-12-23
 - Last agent/tool: Claude Code
 
@@ -67,7 +67,7 @@ Nothing.
 
 ## Remaining
 
-The `why` texts and the push.
+The `why` texts, which are the owner's to write and need no branch of their own.
 
 ## Changed files
 
@@ -85,6 +85,7 @@ See `git status`; `next-env.d.ts` was modified before this task and is not part 
   and blank `OIDC_*`, as CI has them.
 - All 25 flow steps, Concepts, Tech stack, dark theme and a 390px phone were
   read on screenshots.
+- CI on pull request 18: `verify:core`, browser smoke, build and validate, CodeQL.
 
 ### Failed
 
@@ -97,7 +98,8 @@ See `git status`; `next-env.d.ts` was modified before this task and is not part 
 - `npm run verify:core` as one command: it stops at `lint:skills` here. Its other
   steps ran separately.
 - `npm run verify:db`: no repository, schema or migration changed.
-- CI, because nothing is pushed.
+- The deployed page under an administrator's session. Without one it redirects
+  to `/login`, which was checked after the merge.
 
 ### Environment
 
@@ -120,7 +122,7 @@ An architectural change can leave the data file consistent and out of date.
 
 Confidentiality: asked and answered on 2026-12-23. Nothing beyond the withheld
 list above is confidential; vendor names, the model name and file paths stay.
-The push is the owner's.
+The merge used the administrator override on the owner's instruction.
 
 ## Questions requiring an owner decision
 
@@ -128,4 +130,4 @@ The `why` texts.
 
 ## Next concrete step
 
-The owner pushes the branch.
+None: the task is closed.
