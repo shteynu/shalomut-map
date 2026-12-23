@@ -27,7 +27,7 @@ what shape it takes. Which checks to run for a given diff is decided by
 `../shalomut-map/SKILL.md`; branch state and handoff by
 `../shalomut-tracker/SKILL.md`.
 
-The repository currently has sixteen `lint:*` commands, all of them steps of
+The repository currently has seventeen `lint:*` commands, all of them steps of
 `verify:core`, and almost every one is a `scripts/check-*.mjs` with a paired
 test. This is not an accidental pile of linters but the way the project moves a
 rule out of prose that can go unread and into a refusal that cannot be missed.

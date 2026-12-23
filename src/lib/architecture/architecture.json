@@ -1,0 +1,1727 @@
+{
+  "layers": [
+    {
+      "id": "external",
+      "label": "External"
+    },
+    {
+      "id": "frontend",
+      "label": "Frontend"
+    },
+    {
+      "id": "api",
+      "label": "API"
+    },
+    {
+      "id": "infrastructure",
+      "label": "Infrastructure"
+    },
+    {
+      "id": "processing",
+      "label": "Processing"
+    },
+    {
+      "id": "data",
+      "label": "Data"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "identity-provider",
+      "layer": "external",
+      "label": "Identity provider",
+      "icon": "key",
+      "col": 0,
+      "does": "Confirms who a manager is. It learns that someone signed in and nothing about a school or a survey.",
+      "why": "",
+      "runs_on": "Outside the system",
+      "tech": [
+        {
+          "name": "OpenID Connect",
+          "kind": "protocol"
+        }
+      ],
+      "inputs": [
+        "Authorization request",
+        "Authorization code"
+      ],
+      "outputs": [
+        "Identity token with a verified address"
+      ],
+      "files": [
+        "src/lib/auth/identity-provider.ts"
+      ]
+    },
+    {
+      "id": "llm-provider",
+      "layer": "external",
+      "label": "LLM provider",
+      "icon": "spark",
+      "col": 5,
+      "does": "Writes the Hebrew text of the analysis. It receives prompts built from group results, never one person's answers.",
+      "why": "",
+      "runs_on": "Outside the system",
+      "tech": [
+        {
+          "name": "gemini-3.5-flash",
+          "kind": "model"
+        }
+      ],
+      "inputs": [
+        "Prompts built from aggregates"
+      ],
+      "outputs": [
+        "Hebrew text"
+      ],
+      "files": [
+        "ai-analytics-service/src/services/llm_transport.py",
+        "render.yaml"
+      ]
+    },
+    {
+      "id": "manager-screens",
+      "layer": "frontend",
+      "label": "Manager screens",
+      "icon": "browser",
+      "col": 1,
+      "does": "The screens for reading a school's wellbeing map. Building a survey and opening or closing a round are there too, for an administrator only.",
+      "why": "",
+      "runs_on": "Browser, rendered by the Next.js server",
+      "tech": [
+        {
+          "name": "Next.js",
+          "version": "16.2.9",
+          "kind": "framework"
+        },
+        {
+          "name": "React",
+          "version": "19.2.7",
+          "kind": "library"
+        },
+        {
+          "name": "TypeScript",
+          "version": "6.0.3",
+          "kind": "language"
+        },
+        {
+          "name": "Tailwind CSS",
+          "version": "4.3.1",
+          "kind": "styling"
+        },
+        {
+          "name": "Lucide React",
+          "version": "1.18.0",
+          "kind": "icons"
+        }
+      ],
+      "inputs": [
+        "Scores and statuses",
+        "Finished map"
+      ],
+      "outputs": [
+        "Round changes",
+        "Survey edits"
+      ],
+      "files": [
+        "src/app/dashboard/page.tsx",
+        "src/app/round/page.tsx",
+        "src/app/survey/page.tsx",
+        "src/lib/server/manager-context.ts",
+        "src/lib/hooks/use-ai-insights.ts"
+      ]
+    },
+    {
+      "id": "teacher-survey",
+      "layer": "frontend",
+      "label": "Teacher survey",
+      "icon": "form",
+      "col": 3,
+      "does": "The anonymous questionnaire a teacher opens from a shared link. A draft stays in the browser tab until it is sent.",
+      "why": "",
+      "runs_on": "Browser, rendered by the Next.js server",
+      "tech": [
+        {
+          "name": "Next.js",
+          "version": "16.2.9",
+          "kind": "framework"
+        },
+        {
+          "name": "React",
+          "version": "19.2.7",
+          "kind": "library"
+        },
+        {
+          "name": "TypeScript",
+          "version": "6.0.3",
+          "kind": "language"
+        },
+        {
+          "name": "Tailwind CSS",
+          "version": "4.3.1",
+          "kind": "styling"
+        }
+      ],
+      "inputs": [
+        "The round's questionnaire"
+      ],
+      "outputs": [
+        "Answers",
+        "Progress reports"
+      ],
+      "files": [
+        "src/app/answer/[shareCode]/page.tsx",
+        "src/components/survey/survey-flow.tsx",
+        "src/lib/survey-draft-storage.ts",
+        "src/lib/survey-submission-retry.ts"
+      ]
+    },
+    {
+      "id": "sign-in",
+      "layer": "api",
+      "label": "Sign-in",
+      "icon": "shield",
+      "col": 0,
+      "does": "Runs the sign-in handshake, matches the verified address to an invited manager and issues a signed session cookie.",
+      "why": "",
+      "runs_on": "Next.js server on Vercel",
+      "tech": [
+        {
+          "name": "Next.js",
+          "version": "16.2.9",
+          "kind": "framework"
+        },
+        {
+          "name": "TypeScript",
+          "version": "6.0.3",
+          "kind": "language"
+        }
+      ],
+      "inputs": [
+        "Authorization code",
+        "Verified identity"
+      ],
+      "outputs": [
+        "Session cookie"
+      ],
+      "files": [
+        "src/app/api/auth/oidc/start/route.ts",
+        "src/app/api/auth/oidc/callback/route.ts",
+        "src/lib/auth/jwt-session-provider.ts",
+        "src/lib/auth/manager-directory-service.ts"
+      ]
+    },
+    {
+      "id": "middleware",
+      "layer": "api",
+      "label": "Middleware",
+      "icon": "filter",
+      "col": 1,
+      "does": "Checks the session on every manager request, decides which school and role it carries, and turns a school's own user away from administrator screens. Survey, health and machine routes have their own rules.",
+      "why": "",
+      "runs_on": "Next.js server on Vercel",
+      "tech": [
+        {
+          "name": "Next.js",
+          "version": "16.2.9",
+          "kind": "framework"
+        },
+        {
+          "name": "TypeScript",
+          "version": "6.0.3",
+          "kind": "language"
+        }
+      ],
+      "inputs": [
+        "Session cookie"
+      ],
+      "outputs": [
+        "School and role for this request"
+      ],
+      "files": [
+        "src/middleware.ts",
+        "src/lib/server/manager-scope.ts",
+        "src/lib/server/basic-auth.ts"
+      ]
+    },
+    {
+      "id": "rounds-api",
+      "layer": "api",
+      "label": "Rounds API",
+      "icon": "api",
+      "col": 2,
+      "does": "Creates and changes rounds and questionnaires, for an administrator only. Closing a round, or a manual re-run, puts an analysis in the queue. It also asks the AI service for one suggested question.",
+      "why": "",
+      "runs_on": "Next.js server on Vercel",
+      "tech": [
+        {
+          "name": "Next.js",
+          "version": "16.2.9",
+          "kind": "framework"
+        },
+        {
+          "name": "TypeScript",
+          "version": "6.0.3",
+          "kind": "language"
+        }
+      ],
+      "inputs": [
+        "Round changes",
+        "School and role"
+      ],
+      "outputs": [
+        "Round status",
+        "Queued analysis run",
+        "Audit events"
+      ],
+      "files": [
+        "src/app/api/rounds/[roundId]/route.ts",
+        "src/app/api/rounds/[roundId]/trigger-ai/route.ts",
+        "src/app/api/rounds/[roundId]/survey-definition/route.ts",
+        "src/app/api/manager/setup/route.ts",
+        "src/app/api/manager/question-suggestion/route.ts",
+        "src/lib/server/trigger-ai-analytics.ts",
+        "src/lib/server/manager-permission.ts"
+      ]
+    },
+    {
+      "id": "survey-api",
+      "layer": "api",
+      "label": "Survey API",
+      "icon": "api",
+      "col": 3,
+      "does": "Accepts anonymous answers for an active round, checks them against its questionnaire and saves them once.",
+      "why": "",
+      "runs_on": "Next.js server on Vercel",
+      "tech": [
+        {
+          "name": "Next.js",
+          "version": "16.2.9",
+          "kind": "framework"
+        },
+        {
+          "name": "TypeScript",
+          "version": "6.0.3",
+          "kind": "language"
+        }
+      ],
+      "inputs": [
+        "Answers",
+        "Hashed random token"
+      ],
+      "outputs": [
+        "Saved response",
+        "Attempt progress"
+      ],
+      "files": [
+        "src/app/api/survey/[shareCode]/submit/route.ts",
+        "src/app/api/survey/[shareCode]/attempt/route.ts",
+        "src/app/api/survey/[shareCode]/delivery/route.ts",
+        "src/lib/services/survey.service.ts"
+      ]
+    },
+    {
+      "id": "health-checks",
+      "layer": "api",
+      "label": "Health checks",
+      "icon": "pulse",
+      "col": 5,
+      "does": "Reports whether the queue is moving and whether recent counters crossed an alert threshold, as statuses a monitor can read.",
+      "why": "",
+      "runs_on": "Next.js server on Vercel",
+      "tech": [
+        {
+          "name": "Next.js",
+          "version": "16.2.9",
+          "kind": "framework"
+        },
+        {
+          "name": "TypeScript",
+          "version": "6.0.3",
+          "kind": "language"
+        }
+      ],
+      "inputs": [
+        "Queue state",
+        "Recorded metrics"
+      ],
+      "outputs": [
+        "Healthy or alerting status"
+      ],
+      "files": [
+        "src/app/api/health/ai-queue/route.ts",
+        "src/app/api/health/observability/route.ts",
+        "src/lib/server/observability-alerts.ts",
+        "src/lib/server/ai-analysis-queue-health.ts"
+      ]
+    },
+    {
+      "id": "analytics",
+      "layer": "api",
+      "label": "Analytics",
+      "icon": "chart",
+      "col": 1,
+      "row": 1,
+      "does": "Turns answers into scores and colours. Below the privacy threshold it returns a locked result with no details. The numbers of a finished round are stored and reused.",
+      "why": "",
+      "runs_on": "Next.js server on Vercel",
+      "tech": [
+        {
+          "name": "TypeScript",
+          "version": "6.0.3",
+          "kind": "language"
+        }
+      ],
+      "inputs": [
+        "Responses",
+        "The round's questionnaire"
+      ],
+      "outputs": [
+        "Scores and statuses, or a lock",
+        "Published snapshot"
+      ],
+      "files": [
+        "src/lib/services/analytics.service.ts",
+        "src/lib/analytics/published-analytics.ts",
+        "src/lib/scoring-bands.ts"
+      ]
+    },
+    {
+      "id": "mcp-endpoint",
+      "layer": "api",
+      "label": "MCP endpoint",
+      "icon": "plug",
+      "col": 2,
+      "row": 1,
+      "does": "Offers the AI service one read-only tool: the aggregates of one round. The payload is validated before it leaves.",
+      "why": "",
+      "runs_on": "Next.js server on Vercel",
+      "tech": [
+        {
+          "name": "Next.js",
+          "version": "16.2.9",
+          "kind": "framework"
+        },
+        {
+          "name": "TypeScript",
+          "version": "6.0.3",
+          "kind": "language"
+        },
+        {
+          "name": "Model Context Protocol",
+          "kind": "protocol"
+        }
+      ],
+      "inputs": [
+        "Round ID"
+      ],
+      "outputs": [
+        "Aggregates of the round"
+      ],
+      "files": [
+        "src/app/api/mcp/route.ts",
+        "src/lib/analytics-encoder.ts",
+        "src/lib/round-analytics-payload.ts"
+      ]
+    },
+    {
+      "id": "job-api",
+      "layer": "api",
+      "label": "Job API",
+      "icon": "queue",
+      "col": 3,
+      "row": 1,
+      "does": "Hands queued analyses to workers. A worker holds a run through a short lease and must keep renewing it.",
+      "why": "",
+      "runs_on": "Next.js server on Vercel",
+      "tech": [
+        {
+          "name": "Next.js",
+          "version": "16.2.9",
+          "kind": "framework"
+        },
+        {
+          "name": "TypeScript",
+          "version": "6.0.3",
+          "kind": "language"
+        }
+      ],
+      "inputs": [
+        "Claim, heartbeat or failure"
+      ],
+      "outputs": [
+        "Leased run and lease token"
+      ],
+      "files": [
+        "src/app/api/ai-analysis-runs/claim/route.ts",
+        "src/app/api/ai-analysis-runs/[runId]/heartbeat/route.ts",
+        "src/app/api/ai-analysis-runs/[runId]/fail/route.ts",
+        "src/lib/server/ai-analysis-worker.ts"
+      ]
+    },
+    {
+      "id": "results-api",
+      "layer": "api",
+      "label": "AI results API",
+      "icon": "inbox",
+      "col": 4,
+      "row": 1,
+      "does": "Receives the finished map, checks it against the contract and against the app's own numbers, stores it, and serves it to the dashboard.",
+      "why": "",
+      "runs_on": "Next.js server on Vercel",
+      "tech": [
+        {
+          "name": "Next.js",
+          "version": "16.2.9",
+          "kind": "framework"
+        },
+        {
+          "name": "TypeScript",
+          "version": "6.0.3",
+          "kind": "language"
+        }
+      ],
+      "inputs": [
+        "Finished map, run ID and lease token"
+      ],
+      "outputs": [
+        "Stored map",
+        "Run state for the dashboard"
+      ],
+      "files": [
+        "src/app/api/rounds/[roundId]/ai-insights/route.ts",
+        "src/lib/server/ai-insights-service.ts",
+        "src/lib/server/verify-ai-result.ts",
+        "src/lib/ai-contract.ts"
+      ]
+    },
+    {
+      "id": "github-actions",
+      "layer": "infrastructure",
+      "label": "GitHub Actions",
+      "icon": "pipeline",
+      "col": 0,
+      "does": "Runs the core checks and browser tests on every push, scans the code for security problems, and can deploy the app when started by hand.",
+      "why": "",
+      "runs_on": "GitHub-hosted runners",
+      "tech": [
+        {
+          "name": "GitHub Actions",
+          "kind": "CI/CD"
+        },
+        {
+          "name": "CodeQL",
+          "kind": "security"
+        },
+        {
+          "name": "Playwright",
+          "version": "1.62.1",
+          "kind": "testing"
+        }
+      ],
+      "inputs": [
+        "Pushed code"
+      ],
+      "outputs": [
+        "Check results",
+        "Manual production deploy"
+      ],
+      "files": [
+        ".github/workflows/verify-core.yml",
+        ".github/workflows/browser-smoke.yml",
+        ".github/workflows/deploy-vercel.yml",
+        ".github/workflows/codeql.yml"
+      ]
+    },
+    {
+      "id": "vercel",
+      "layer": "infrastructure",
+      "label": "Vercel",
+      "icon": "cloud",
+      "col": 1,
+      "does": "Builds and hosts the Next.js app. A production build applies pending database migrations first and stops if it cannot.",
+      "why": "",
+      "runs_on": "Vercel",
+      "tech": [
+        {
+          "name": "Vercel",
+          "kind": "hosting"
+        },
+        {
+          "name": "Next.js",
+          "version": "16.2.9",
+          "kind": "framework"
+        },
+        {
+          "name": "Prisma",
+          "version": "7.9.0",
+          "kind": "ORM"
+        }
+      ],
+      "inputs": [
+        "App source"
+      ],
+      "outputs": [
+        "Running app",
+        "Applied migrations"
+      ],
+      "files": [
+        ".github/workflows/deploy-vercel.yml",
+        "scripts/deploy-migrate.mjs",
+        "next.config.ts"
+      ]
+    },
+    {
+      "id": "render",
+      "layer": "infrastructure",
+      "label": "Render",
+      "icon": "cloud",
+      "col": 2,
+      "does": "Builds the container image of the AI service, runs it and checks its health.",
+      "why": "",
+      "runs_on": "Render",
+      "tech": [
+        {
+          "name": "Render",
+          "kind": "hosting"
+        },
+        {
+          "name": "Docker",
+          "kind": "container"
+        }
+      ],
+      "inputs": [
+        "Container definition"
+      ],
+      "outputs": [
+        "Running AI service"
+      ],
+      "files": [
+        "render.yaml",
+        "Dockerfile"
+      ]
+    },
+    {
+      "id": "ai-service-api",
+      "layer": "processing",
+      "label": "AI service API",
+      "icon": "api",
+      "col": 2,
+      "does": "The front door of the AI service: health reports, and one question suggestion while the administrator waits.",
+      "why": "",
+      "runs_on": "Python container on Render",
+      "tech": [
+        {
+          "name": "Python",
+          "version": "3.11",
+          "kind": "language"
+        },
+        {
+          "name": "FastAPI",
+          "version": "0.141.1",
+          "kind": "framework"
+        },
+        {
+          "name": "Uvicorn",
+          "version": "0.52.4",
+          "kind": "server"
+        },
+        {
+          "name": "Pydantic",
+          "version": "2.13.4",
+          "kind": "library"
+        }
+      ],
+      "inputs": [
+        "Dimension and existing questions"
+      ],
+      "outputs": [
+        "One suggested question",
+        "Health report"
+      ],
+      "files": [
+        "ai-analytics-service/src/main.py",
+        "ai-analytics-service/src/schemas/question_suggestion.py"
+      ]
+    },
+    {
+      "id": "job-worker",
+      "layer": "processing",
+      "label": "Job worker",
+      "icon": "gear",
+      "col": 3,
+      "does": "Asks the app for work, fetches the round's aggregates, runs the analysis and sends the map back. It polls less often while the queue is empty.",
+      "why": "",
+      "runs_on": "Python container on Render",
+      "tech": [
+        {
+          "name": "Python",
+          "version": "3.11",
+          "kind": "language"
+        },
+        {
+          "name": "HTTPX",
+          "version": "0.28.1",
+          "kind": "library"
+        }
+      ],
+      "inputs": [
+        "Leased run",
+        "Aggregates of the round"
+      ],
+      "outputs": [
+        "Finished map",
+        "Heartbeats"
+      ],
+      "files": [
+        "ai-analytics-service/src/services/ai_job_worker.py",
+        "ai-analytics-service/src/services/analytics_runner.py",
+        "ai-analytics-service/src/mcp_client/client.py",
+        "ai-analytics-service/src/services/result_sink.py"
+      ]
+    },
+    {
+      "id": "analysis-graph",
+      "layer": "processing",
+      "label": "Analysis graph",
+      "icon": "graph",
+      "col": 4,
+      "does": "Runs the analysis in order: privacy gate, writing, choosing actions, adapting them, validation. Refused text is written again a limited number of times. It is a hand-written loop, not a framework.",
+      "why": "",
+      "runs_on": "Python container on Render",
+      "tech": [
+        {
+          "name": "Python",
+          "version": "3.11",
+          "kind": "language"
+        },
+        {
+          "name": "Pydantic",
+          "version": "2.13.4",
+          "kind": "library"
+        }
+      ],
+      "inputs": [
+        "Aggregates",
+        "Ranked actions",
+        "Hebrew text"
+      ],
+      "outputs": [
+        "Validated map, or a stated failure"
+      ],
+      "files": [
+        "ai-analytics-service/src/agents/graph.py",
+        "ai-analytics-service/src/agents/privacy_node.py",
+        "ai-analytics-service/src/agents/psychologist_node.py",
+        "ai-analytics-service/src/agents/intervention_nodes.py",
+        "ai-analytics-service/src/agents/safety_node.py"
+      ]
+    },
+    {
+      "id": "llm-transport",
+      "layer": "processing",
+      "label": "LLM transport",
+      "icon": "send",
+      "col": 5,
+      "does": "The only path to the model. It paces requests, retries within a time budget and tells the model what was wrong with a refused answer.",
+      "why": "",
+      "runs_on": "Python container on Render",
+      "tech": [
+        {
+          "name": "Python",
+          "version": "3.11",
+          "kind": "language"
+        }
+      ],
+      "inputs": [
+        "Prompts"
+      ],
+      "outputs": [
+        "Accepted Hebrew text, or a reason"
+      ],
+      "files": [
+        "ai-analytics-service/src/services/llm_transport.py",
+        "ai-analytics-service/src/services/llm_provider.py",
+        "ai-analytics-service/src/services/provider_rate_limit.py",
+        "ai-analytics-service/src/services/hebrew_validation.py"
+      ]
+    },
+    {
+      "id": "postgres",
+      "layer": "data",
+      "label": "PostgreSQL",
+      "icon": "database",
+      "col": 1,
+      "does": "Keeps schools, managers, rounds, questionnaires, anonymous responses, maps, goals, the audit log and operational events.",
+      "why": "",
+      "runs_on": "Supabase",
+      "tech": [
+        {
+          "name": "PostgreSQL",
+          "kind": "database"
+        },
+        {
+          "name": "Prisma",
+          "version": "7.9.0",
+          "kind": "ORM"
+        },
+        {
+          "name": "node-postgres",
+          "version": "8.22.0",
+          "kind": "driver"
+        }
+      ],
+      "inputs": [
+        "Writes from the app"
+      ],
+      "outputs": [
+        "Rounds, responses and results"
+      ],
+      "files": [
+        "prisma/schema.prisma",
+        "src/lib/composition-root.ts",
+        "src/lib/repositories/prisma/prisma-client.ts",
+        "src/lib/repositories/prisma/supabase-root-ca.ts"
+      ]
+    },
+    {
+      "id": "job-queue",
+      "layer": "data",
+      "label": "Job queue",
+      "icon": "queue",
+      "col": 2,
+      "does": "One table of analysis runs that acts as the queue. A round can have only one waiting or running analysis at a time.",
+      "why": "",
+      "runs_on": "A table in PostgreSQL",
+      "tech": [
+        {
+          "name": "PostgreSQL",
+          "kind": "database"
+        },
+        {
+          "name": "Prisma",
+          "version": "7.9.0",
+          "kind": "ORM"
+        }
+      ],
+      "inputs": [
+        "New runs",
+        "Claims and completions"
+      ],
+      "outputs": [
+        "Next run to work on"
+      ],
+      "files": [
+        "prisma/schema.prisma",
+        "src/lib/repositories/prisma/prisma-ai-analysis-run.repository.ts"
+      ]
+    },
+    {
+      "id": "rate-counter",
+      "layer": "data",
+      "label": "Rate counter",
+      "icon": "gauge",
+      "col": 3,
+      "does": "Counts sign-in and survey requests per hashed address. If the counter cannot be reached, the request is let through.",
+      "why": "",
+      "runs_on": "Upstash Redis if configured, otherwise server memory",
+      "tech": [
+        {
+          "name": "Upstash Redis (if configured)",
+          "kind": "counter"
+        }
+      ],
+      "inputs": [
+        "Hashed client address"
+      ],
+      "outputs": [
+        "Request count"
+      ],
+      "files": [
+        "src/lib/server/rate-limit.ts"
+      ]
+    },
+    {
+      "id": "action-catalog",
+      "layer": "data",
+      "label": "Action catalog",
+      "icon": "book",
+      "col": 4,
+      "does": "A fixed catalog of actions a school can take. Plain rules rank it by dimension, status and answers; there is no vector search.",
+      "why": "",
+      "runs_on": "A JSON file inside the AI service image",
+      "tech": [
+        {
+          "name": "Python",
+          "version": "3.11",
+          "kind": "language"
+        },
+        {
+          "name": "JSON",
+          "kind": "data format"
+        }
+      ],
+      "inputs": [
+        "Dimension, status and question results"
+      ],
+      "outputs": [
+        "Ranked actions"
+      ],
+      "files": [
+        "ai-analytics-service/data/interventions_kb.json",
+        "ai-analytics-service/src/rag/store.py",
+        "ai-analytics-service/src/rag/topics.py"
+      ]
+    },
+    {
+      "id": "contracts",
+      "layer": "data",
+      "label": "Shared contracts",
+      "icon": "contract",
+      "col": 5,
+      "does": "Versioned descriptions of what the app and the AI service send each other. Both sides read the same files.",
+      "why": "",
+      "runs_on": "JSON files read by both services",
+      "tech": [
+        {
+          "name": "JSON",
+          "kind": "data format"
+        }
+      ],
+      "inputs": [
+        "Contract version"
+      ],
+      "outputs": [
+        "Capabilities and rules of that version"
+      ],
+      "files": [
+        "contracts/capabilities.json",
+        "contracts/ai-analytics-v7.json",
+        "contracts/scoring-bands.json",
+        "src/lib/contract-registry.ts",
+        "ai-analytics-service/src/schemas/contract_registry.py"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "manager-signin",
+      "from": "manager-screens",
+      "to": "sign-in",
+      "label": "Sign-in / session cookie",
+      "both": true
+    },
+    {
+      "id": "signin-idp",
+      "from": "sign-in",
+      "to": "identity-provider",
+      "label": "Code / verified identity",
+      "both": true
+    },
+    {
+      "id": "signin-postgres",
+      "from": "sign-in",
+      "to": "postgres",
+      "label": "Invited manager lookup"
+    },
+    {
+      "id": "manager-middleware",
+      "from": "manager-screens",
+      "to": "middleware",
+      "label": "Manager request"
+    },
+    {
+      "id": "middleware-rounds",
+      "from": "middleware",
+      "to": "rounds-api",
+      "label": "School and role"
+    },
+    {
+      "id": "middleware-analytics",
+      "from": "middleware",
+      "to": "analytics",
+      "label": "School and role"
+    },
+    {
+      "id": "analytics-manager",
+      "from": "analytics",
+      "to": "manager-screens",
+      "label": "Scores, or a lock"
+    },
+    {
+      "id": "rounds-postgres",
+      "from": "rounds-api",
+      "to": "postgres",
+      "label": "Round status, audit event",
+      "both": true
+    },
+    {
+      "id": "rounds-queue",
+      "from": "rounds-api",
+      "to": "job-queue",
+      "label": "Queued analysis run"
+    },
+    {
+      "id": "rounds-ai",
+      "from": "rounds-api",
+      "to": "ai-service-api",
+      "label": "Dimension / suggested question",
+      "both": true
+    },
+    {
+      "id": "ai-transport",
+      "from": "ai-service-api",
+      "to": "llm-transport",
+      "label": "Suggestion prompt / text",
+      "both": true
+    },
+    {
+      "id": "postgres-survey",
+      "from": "postgres",
+      "to": "teacher-survey",
+      "label": "Round questionnaire"
+    },
+    {
+      "id": "survey-submit",
+      "from": "teacher-survey",
+      "to": "survey-api",
+      "label": "Answers, hashed token"
+    },
+    {
+      "id": "survey-counter",
+      "from": "survey-api",
+      "to": "rate-counter",
+      "label": "Hashed client address"
+    },
+    {
+      "id": "survey-postgres",
+      "from": "survey-api",
+      "to": "postgres",
+      "label": "Round / saved response",
+      "both": true
+    },
+    {
+      "id": "jobapi-queue",
+      "from": "job-api",
+      "to": "job-queue",
+      "label": "Claim / run and lease",
+      "both": true
+    },
+    {
+      "id": "worker-jobapi",
+      "from": "job-worker",
+      "to": "job-api",
+      "label": "Claim, heartbeat / lease",
+      "both": true
+    },
+    {
+      "id": "worker-mcp",
+      "from": "job-worker",
+      "to": "mcp-endpoint",
+      "label": "Round ID / aggregates",
+      "both": true
+    },
+    {
+      "id": "mcp-analytics",
+      "from": "mcp-endpoint",
+      "to": "analytics",
+      "label": "Round ID / aggregates",
+      "both": true
+    },
+    {
+      "id": "analytics-postgres",
+      "from": "analytics",
+      "to": "postgres",
+      "label": "Responses / snapshot",
+      "both": true
+    },
+    {
+      "id": "worker-graph",
+      "from": "job-worker",
+      "to": "analysis-graph",
+      "label": "Aggregates / finished map",
+      "both": true
+    },
+    {
+      "id": "graph-catalog",
+      "from": "analysis-graph",
+      "to": "action-catalog",
+      "label": "Results / ranked actions",
+      "both": true
+    },
+    {
+      "id": "graph-transport",
+      "from": "analysis-graph",
+      "to": "llm-transport",
+      "label": "Prompts / Hebrew text",
+      "both": true
+    },
+    {
+      "id": "transport-llm",
+      "from": "llm-transport",
+      "to": "llm-provider",
+      "label": "Prompts / Hebrew text",
+      "both": true
+    },
+    {
+      "id": "contracts-graph",
+      "from": "contracts",
+      "to": "analysis-graph",
+      "label": "Version capabilities"
+    },
+    {
+      "id": "worker-results",
+      "from": "job-worker",
+      "to": "results-api",
+      "label": "Finished map, lease token"
+    },
+    {
+      "id": "contracts-results",
+      "from": "contracts",
+      "to": "results-api",
+      "label": "Validation rules"
+    },
+    {
+      "id": "results-analytics",
+      "from": "results-api",
+      "to": "analytics",
+      "label": "Round ID / numbers to compare",
+      "both": true
+    },
+    {
+      "id": "results-postgres",
+      "from": "results-api",
+      "to": "postgres",
+      "label": "Map for the round"
+    },
+    {
+      "id": "results-queue",
+      "from": "results-api",
+      "to": "job-queue",
+      "label": "Run completed"
+    },
+    {
+      "id": "results-manager",
+      "from": "results-api",
+      "to": "manager-screens",
+      "label": "Run state, finished map"
+    },
+    {
+      "id": "health-queue",
+      "from": "job-queue",
+      "to": "health-checks",
+      "label": "Queue state"
+    },
+    {
+      "id": "health-postgres",
+      "from": "postgres",
+      "to": "health-checks",
+      "label": "Recorded metrics"
+    },
+    {
+      "id": "ci-vercel",
+      "from": "github-actions",
+      "to": "vercel",
+      "label": "Manual deploy"
+    },
+    {
+      "id": "vercel-postgres",
+      "from": "vercel",
+      "to": "postgres",
+      "label": "Pending migrations"
+    },
+    {
+      "id": "render-ai",
+      "from": "render",
+      "to": "ai-service-api",
+      "label": "Image, health check"
+    }
+  ],
+  "groups": [
+    {
+      "id": "delivery",
+      "label": "Delivery",
+      "nodes": [
+        "github-actions",
+        "vercel",
+        "render"
+      ]
+    },
+    {
+      "id": "ai-service",
+      "label": "AI service",
+      "nodes": [
+        "ai-service-api",
+        "job-worker",
+        "analysis-graph",
+        "llm-transport"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "submit-survey",
+      "title": "A teacher submits the survey",
+      "about": "From a shared link to a saved anonymous response.",
+      "steps": [
+        {
+          "title": "Open the link",
+          "caption": "The page finds the round by its share code and opens it only while the round is active. It shows the questionnaire saved with that round.",
+          "nodes": [
+            "teacher-survey",
+            "postgres"
+          ],
+          "edges": [
+            "postgres-survey"
+          ]
+        },
+        {
+          "title": "Fill it in",
+          "caption": "A draft stays in the browser tab. The app hears how far the teacher got, under a hash of a random token and never a name.",
+          "nodes": [
+            "teacher-survey",
+            "survey-api"
+          ],
+          "edges": [
+            "survey-submit"
+          ]
+        },
+        {
+          "title": "Send the answers",
+          "caption": "The answers go out with the same hashed token. If the network fails, the page tries again with that token.",
+          "nodes": [
+            "survey-api",
+            "teacher-survey"
+          ],
+          "edges": [
+            "survey-submit"
+          ]
+        },
+        {
+          "title": "Count the request",
+          "caption": "The survey API counts requests per hashed address. If the counter is unreachable, the teacher is let through.",
+          "nodes": [
+            "rate-counter",
+            "survey-api"
+          ],
+          "edges": [
+            "survey-counter"
+          ]
+        },
+        {
+          "title": "Check the answers",
+          "caption": "The round must still be active and have room, and every answer must fit the questionnaire saved with it.",
+          "nodes": [
+            "survey-api",
+            "postgres"
+          ],
+          "edges": [
+            {
+              "id": "survey-postgres",
+              "reverse": true
+            }
+          ]
+        },
+        {
+          "title": "Save once",
+          "caption": "The response and its answers are stored. The database accepts one response per token in a round, so a repeat cannot count twice.",
+          "nodes": [
+            "postgres",
+            "survey-api"
+          ],
+          "edges": [
+            "survey-postgres"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "round-to-map",
+      "title": "A closed round becomes a map",
+      "about": "From closing a round to the map on the dashboard.",
+      "steps": [
+        {
+          "title": "Close the round",
+          "caption": "An administrator closes the round. The middleware checks the session and adds the school and role; the API refuses anyone without that right.",
+          "nodes": [
+            "rounds-api",
+            "manager-screens",
+            "middleware"
+          ],
+          "edges": [
+            "manager-middleware",
+            "middleware-rounds"
+          ]
+        },
+        {
+          "title": "Queue the analysis",
+          "caption": "If enough people answered, one analysis run joins the queue. Below the privacy threshold nothing is queued.",
+          "nodes": [
+            "job-queue",
+            "rounds-api",
+            "postgres"
+          ],
+          "edges": [
+            {
+              "id": "rounds-postgres",
+              "reverse": true
+            },
+            "rounds-queue"
+          ]
+        },
+        {
+          "title": "Claim the run",
+          "caption": "A worker asks for work and receives the oldest run with a lease. It renews the lease while it works, so a lost worker frees the run.",
+          "nodes": [
+            "job-worker",
+            "job-api",
+            "job-queue"
+          ],
+          "edges": [
+            "worker-jobapi",
+            "jobapi-queue"
+          ]
+        },
+        {
+          "title": "Fetch the numbers",
+          "caption": "The worker asks for the round through one tool. It gets scores and counts for groups, never a single person's answers.",
+          "nodes": [
+            "mcp-endpoint",
+            "job-worker",
+            "analytics",
+            "postgres"
+          ],
+          "edges": [
+            "worker-mcp",
+            "mcp-analytics",
+            {
+              "id": "analytics-postgres",
+              "reverse": true
+            }
+          ]
+        },
+        {
+          "title": "Pass the privacy gate",
+          "caption": "The AI service checks the privacy lock again. A locked round ends here, before any request to the model.",
+          "nodes": [
+            "analysis-graph",
+            "job-worker"
+          ],
+          "edges": [
+            "worker-graph"
+          ]
+        },
+        {
+          "title": "Write the text",
+          "caption": "The graph asks for text about each dimension and a summary. The transport paces the requests and retries within a budget.",
+          "nodes": [
+            "llm-transport",
+            "analysis-graph",
+            "llm-provider"
+          ],
+          "edges": [
+            "graph-transport",
+            "transport-llm"
+          ]
+        },
+        {
+          "title": "Choose actions",
+          "caption": "Fixed rules pick actions from the catalog for each dimension and status. The model may then adapt their wording.",
+          "nodes": [
+            "action-catalog",
+            "analysis-graph"
+          ],
+          "edges": [
+            {
+              "id": "graph-catalog",
+              "reverse": true
+            }
+          ]
+        },
+        {
+          "title": "Validate and repair",
+          "caption": "The result is checked against the contract version. Refused parts are written again; what still fails is reported as a gap or a failure.",
+          "nodes": [
+            "analysis-graph",
+            "contracts"
+          ],
+          "edges": [
+            "contracts-graph"
+          ]
+        },
+        {
+          "title": "Deliver the map",
+          "caption": "The worker sends the finished map with its run ID and lease token. A lost connection is retried with the same content.",
+          "nodes": [
+            "results-api",
+            "job-worker",
+            "analysis-graph"
+          ],
+          "edges": [
+            {
+              "id": "worker-graph",
+              "reverse": true
+            },
+            "worker-results"
+          ]
+        },
+        {
+          "title": "Compare and store",
+          "caption": "The app compares the map with its own numbers. Only a match is stored, in one transaction with the completed run.",
+          "nodes": [
+            "results-api",
+            "analytics",
+            "contracts",
+            "postgres",
+            "job-queue"
+          ],
+          "edges": [
+            "contracts-results",
+            {
+              "id": "results-analytics",
+              "reverse": true
+            },
+            "results-postgres",
+            "results-queue"
+          ]
+        },
+        {
+          "title": "Show the map",
+          "caption": "The dashboard has been asking for the run state at growing intervals. It now receives the finished map.",
+          "nodes": [
+            "manager-screens",
+            "results-api"
+          ],
+          "edges": [
+            "results-manager"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sign-in",
+      "title": "A manager signs in",
+      "about": "From a request with no session to one school's dashboard.",
+      "steps": [
+        {
+          "title": "Arrive without a session",
+          "caption": "The middleware finds no valid session and sends the browser to the sign-in page.",
+          "nodes": [
+            "middleware",
+            "manager-screens"
+          ],
+          "edges": [
+            "manager-middleware"
+          ]
+        },
+        {
+          "title": "Start signing in",
+          "caption": "The app creates one-time values for this sign-in and sends the browser to the identity provider.",
+          "nodes": [
+            "sign-in",
+            "manager-screens"
+          ],
+          "edges": [
+            "manager-signin"
+          ]
+        },
+        {
+          "title": "Confirm the identity",
+          "caption": "The app exchanges the code for an identity token, then checks who issued it, for whom, and that it belongs to this sign-in.",
+          "nodes": [
+            "identity-provider",
+            "sign-in"
+          ],
+          "edges": [
+            "signin-idp"
+          ]
+        },
+        {
+          "title": "Match the invitation",
+          "caption": "The verified address must belong to an invited manager. Someone who was never invited is turned away.",
+          "nodes": [
+            "postgres",
+            "sign-in"
+          ],
+          "edges": [
+            "signin-postgres"
+          ]
+        },
+        {
+          "title": "Receive a session",
+          "caption": "The browser gets a signed session cookie. The app stores no password for this sign-in.",
+          "nodes": [
+            "manager-screens",
+            "sign-in"
+          ],
+          "edges": [
+            {
+              "id": "manager-signin",
+              "reverse": true
+            }
+          ]
+        },
+        {
+          "title": "Enter one school",
+          "caption": "The middleware verifies the cookie and picks a school this manager may open. The request carries that choice onwards.",
+          "nodes": [
+            "middleware",
+            "manager-screens",
+            "analytics"
+          ],
+          "edges": [
+            "manager-middleware",
+            "middleware-analytics"
+          ]
+        },
+        {
+          "title": "Load the numbers",
+          "caption": "Stored numbers are reused if they still fit the round. Otherwise they are calculated again from the responses.",
+          "nodes": [
+            "analytics",
+            "postgres"
+          ],
+          "edges": [
+            {
+              "id": "analytics-postgres",
+              "reverse": true
+            }
+          ]
+        },
+        {
+          "title": "Show the dashboard",
+          "caption": "The manager sees scores and statuses, or a clear lock when too few people answered.",
+          "nodes": [
+            "manager-screens",
+            "analytics"
+          ],
+          "edges": [
+            "analytics-manager"
+          ]
+        }
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "id": "durable-queue",
+      "name": "Durable job queue",
+      "what": "Work waits in the database until a worker takes it, so a restart does not lose it.",
+      "how": "A run is claimed with a conditional update and held by a lease. Heartbeats extend the lease; an expired one lets another worker take the run, up to a fixed number of attempts.",
+      "why": "",
+      "nodes": [
+        "job-queue",
+        "job-api",
+        "job-worker"
+      ],
+      "files": [
+        "src/lib/repositories/prisma/prisma-ai-analysis-run.repository.ts",
+        "src/lib/server/ai-analysis-worker.ts",
+        "ai-analytics-service/src/services/ai_job_worker.py"
+      ]
+    },
+    {
+      "id": "idempotency",
+      "name": "Safe repeats",
+      "what": "Sending the same thing twice has the effect of sending it once.",
+      "how": "Unique keys cover a response token in a round and a request for an analysis. A repeated callback with the same content is recognised and answered as a success.",
+      "why": "",
+      "nodes": [
+        "survey-api",
+        "postgres",
+        "job-queue",
+        "results-api"
+      ],
+      "files": [
+        "prisma/schema.prisma",
+        "src/lib/services/survey.service.ts",
+        "src/lib/server/ai-insights-service.ts"
+      ]
+    },
+    {
+      "id": "privacy-threshold",
+      "name": "Privacy threshold",
+      "what": "Results stay hidden until enough people have answered.",
+      "how": "The app returns a locked result when the round, or any analysed question, has too few answers. The AI service checks the lock again before it calls the model.",
+      "why": "",
+      "nodes": [
+        "analytics",
+        "rounds-api",
+        "analysis-graph"
+      ],
+      "files": [
+        "src/lib/services/analytics.service.ts",
+        "src/lib/survey-definition.ts",
+        "src/lib/server/trigger-ai-analytics.ts",
+        "ai-analytics-service/src/agents/privacy_node.py"
+      ]
+    },
+    {
+      "id": "small-groups",
+      "name": "Small-group suppression",
+      "what": "A group too small to stay anonymous is hidden in breakdowns.",
+      "how": "Cells below the threshold are hidden. More cells are hidden until none can be worked out by subtracting the others from a total.",
+      "why": "",
+      "nodes": [
+        "analytics",
+        "manager-screens"
+      ],
+      "files": [
+        "src/lib/privacy/cell-suppression.ts",
+        "src/lib/analytics/background-breakdown.ts"
+      ]
+    },
+    {
+      "id": "versioned-contracts",
+      "name": "Versioned contracts",
+      "what": "The two services agree on message formats by version, so each can be released separately.",
+      "how": "Shared files describe each version and what it supports. The app chooses the version it sends, and both sides read the capabilities instead of comparing numbers.",
+      "why": "",
+      "nodes": [
+        "contracts",
+        "mcp-endpoint",
+        "results-api",
+        "analysis-graph"
+      ],
+      "files": [
+        "contracts/capabilities.json",
+        "src/lib/contract-registry.ts",
+        "src/lib/ai-contract-version.ts",
+        "ai-analytics-service/src/schemas/contract_registry.py"
+      ]
+    },
+    {
+      "id": "verified-ai-output",
+      "name": "Verified AI output",
+      "what": "The model writes words; the app decides the numbers.",
+      "how": "Before storing a map, the app compares its scores, statuses, question texts and counts with its own calculation. Any difference refuses the whole map.",
+      "why": "",
+      "nodes": [
+        "results-api",
+        "analytics"
+      ],
+      "files": [
+        "src/lib/server/verify-ai-result.ts",
+        "src/lib/ai-contract.ts"
+      ]
+    },
+    {
+      "id": "repair-loop",
+      "name": "Validate and repair",
+      "what": "Text that breaks a rule is sent back with the reason, not accepted.",
+      "how": "The validator marks the refused parts and the graph writes only those again. When attempts run out, newer contract versions allow a map with stated gaps.",
+      "why": "",
+      "nodes": [
+        "analysis-graph",
+        "llm-transport"
+      ],
+      "files": [
+        "ai-analytics-service/src/agents/graph.py",
+        "ai-analytics-service/src/agents/safety_node.py",
+        "ai-analytics-service/src/agents/safety_report.py"
+      ]
+    },
+    {
+      "id": "provider-pacing",
+      "name": "Paced model calls",
+      "what": "Workers share one provider quota without exceeding it.",
+      "how": "Each process books its turn per model. The app tells workers how many of them hold a lease, and each one slows down to its share. Retries stay within a time budget.",
+      "why": "",
+      "nodes": [
+        "llm-transport",
+        "job-worker",
+        "job-api"
+      ],
+      "files": [
+        "ai-analytics-service/src/services/provider_rate_limit.py",
+        "ai-analytics-service/src/services/llm_transport.py",
+        "ai-analytics-service/src/services/ai_job_worker.py"
+      ]
+    },
+    {
+      "id": "ports-adapters",
+      "name": "Ports and adapters",
+      "what": "Business logic does not know which database or transport is behind it.",
+      "how": "Every repository is built in one composition root and passed in. In the AI service, the runner receives its source, pipeline and destination the same way.",
+      "why": "",
+      "nodes": [
+        "postgres",
+        "analytics",
+        "job-worker"
+      ],
+      "files": [
+        "src/lib/composition-root.ts",
+        "src/lib/repositories/interfaces.ts",
+        "ai-analytics-service/src/application/ports.py",
+        "scripts/check-composition-root.mjs"
+      ]
+    },
+    {
+      "id": "tenant-isolation",
+      "name": "School isolation",
+      "what": "A manager reaches only the schools they belong to.",
+      "how": "The middleware sets the school, and two shared entry points check it again. When a platform administrator opens a school, the visit is recorded or the request is refused.",
+      "why": "",
+      "nodes": [
+        "middleware",
+        "rounds-api",
+        "results-api",
+        "analytics"
+      ],
+      "files": [
+        "src/middleware.ts",
+        "src/lib/server/manager-scope.ts",
+        "src/lib/server/manager-audit.ts",
+        "scripts/check-tenant-chokepoints.mjs"
+      ]
+    },
+    {
+      "id": "read-only-schools",
+      "name": "Read-only schools",
+      "what": "A school's own user reads results; only an administrator changes a round.",
+      "how": "The middleware writes the role into the request. Every action route checks the role again, and the screens leave out what that role cannot do.",
+      "why": "",
+      "nodes": [
+        "middleware",
+        "rounds-api",
+        "manager-screens"
+      ],
+      "files": [
+        "src/lib/auth/roles-and-permissions.ts",
+        "src/lib/server/manager-permission.ts",
+        "src/lib/navigation.ts"
+      ]
+    },
+    {
+      "id": "own-observability",
+      "name": "Built-in observability",
+      "what": "The app records its own counters and errors, and can say when something is wrong.",
+      "how": "Metrics and errors are saved after the response is sent. Public checks compare recent ones with thresholds and answer with an error status when one is crossed.",
+      "why": "",
+      "nodes": [
+        "health-checks",
+        "postgres",
+        "job-queue"
+      ],
+      "files": [
+        "src/lib/server/ai-operational-metrics.ts",
+        "src/lib/server/observability-sinks.ts",
+        "src/lib/server/observability-alerts.ts"
+      ]
+    },
+    {
+      "id": "checked-rules",
+      "name": "Rules checked by code",
+      "what": "Architecture rules are scripts that fail the build, not advice in a document.",
+      "how": "Each check has its own test and runs in one verification command, both locally and on every push.",
+      "why": "",
+      "nodes": [
+        "github-actions"
+      ],
+      "files": [
+        "package.json",
+        "scripts/check-gate-inventory.mjs",
+        ".github/workflows/verify-core.yml"
+      ]
+    }
+  ]
+}

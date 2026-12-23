@@ -25,6 +25,7 @@ script, and on any disagreement the script wins.
 | `lint:error-bodies` | A caught `error` in a route handler's response body — the detail goes to `reportRouteFailure`, not outward | `scripts/check-error-bodies.mjs` |
 | `lint:python-deps` | A `pyproject.toml` that disagrees with the locks, lost hashes, an install that is not from the lock | `scripts/check-python-deps.mjs`, `ai-analytics-service/README.md` |
 | `lint:docs-publish` | A regression in document publishing: this gate is one set of tests, `scripts/publish-doc.test.mjs` | `scripts/publish-doc.mjs` |
+| `lint:architecture-map` | An architecture page that names an unknown id, a missing file, a version its manifest does not carry, or a value that looks like a secret, an address or an environment variable | `scripts/check-architecture-map.mjs` |
 | `lint:gate-inventory` | A gate outside `verify:core`, a gate this table does not name, a row with no gate behind it, and a `lint:*` command that does not run its own test | `scripts/check-gate-inventory.mjs`, `../SKILL.md` |
 
 ## Checks that are not in this table

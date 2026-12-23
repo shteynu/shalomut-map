@@ -31,6 +31,11 @@ export const routes = {
    * platform rather than about one school.
    */
   adminActivity: "/admin/activity",
+  /**
+   * How the system is built, drawn from the code. It describes the platform and
+   * no school, and it is not for a school's own user, which is why it sits here.
+   */
+  adminArchitecture: "/admin/architecture",
 } as const;
 
 export type MainNavItemId =
@@ -150,6 +155,12 @@ export const routeMetadata = {
     navLabel: "יומן הפלטפורמה",
     actionTitle: "יומן הפלטפורמה",
     actionBody: "פעולות שנעשו מעל בתי הספר, ולא בתוך אחד מהם.",
+  },
+  adminArchitecture: {
+    id: "adminArchitecture",
+    href: routes.adminArchitecture,
+    navLabel: "מפת הארכיטקטורה",
+    actionTitle: "מפת הארכיטקטורה",
   },
   help: {
     id: "help",
@@ -299,7 +310,13 @@ export function getNavigationAction(
   };
 }
 
-const headerlessRoutes = [routes.dashboard, routes.respondentSurvey, routes.login] as const;
+const headerlessRoutes = [
+  routes.dashboard,
+  routes.respondentSurvey,
+  routes.login,
+  // The map needs the whole window, and the screen carries its own way back.
+  routes.adminArchitecture,
+] as const;
 
 export const appRoutePrefixes = [routes.setup, routes.round, routes.surveyBuilder, routes.dashboard] as const;
 
@@ -352,6 +369,9 @@ const badgelessRoutes = [
   // is already reading is furniture, and on this screen it covers the text
   // it is advertising.
   routes.help,
+  // The badge would float over the player's own bar, and the guide answers
+  // questions about running a round rather than about how the system is built.
+  routes.adminArchitecture,
 ] as const;
 
 export function shouldShowHelpBadge(pathname: string | null | undefined) {

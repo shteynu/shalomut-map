@@ -2486,6 +2486,27 @@ in front of it.
 **Still open, and untouched by this.** Retention — whether an `audit_events` row
 is ever deleted — remains the owner's, recorded in ADR-049.
 
+### ADR-057: The architecture page is drawn from one checked data file
+
+2026-12-23. `/admin/architecture` shows how the system works: a map, three
+narrated flows, the concepts and the tech stack. It is English and left to
+right, and platform administrators alone can open it.
+
+**`src/lib/architecture/architecture.json` is the only source.** The page adds
+no fact of its own. Edges are routed from the grid cells by
+`src/lib/architecture/layout.ts` on the server, so changing a node's `col` or
+`row` is the whole of moving it; there is no graph library.
+
+**`npm run lint:architecture-map` refuses what would make it false in a way a
+machine can see**: an id that does not resolve, a file that is gone, a version
+that differs from its manifest, and anything shaped like a secret, an address,
+an environment variable or a hosting region. It cannot tell that a sentence has
+stopped being true or that a new component is missing. A change to a boundary,
+a queue, a contract or who may do what therefore owes this file an edit.
+
+**Every `why` is the owner's to write.** An empty one is hidden on the page and
+counted by the check; an agent does not fill it in.
+
 ## Environments
 
 The project supports exactly two environments:
