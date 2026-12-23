@@ -33,7 +33,7 @@
       "icon": "key",
       "col": 0,
       "does": "Confirms who a manager is. It learns that someone signed in and nothing about a school or a survey.",
-      "why": "",
+      "why": "The product never learns a password. The provider confirms that an address is genuine; who may come in is still our decision.",
       "runs_on": "Outside the system",
       "tech": [
         {
@@ -137,7 +137,7 @@
       "icon": "form",
       "col": 3,
       "does": "The anonymous questionnaire a teacher opens from a shared link. A draft stays in the browser tab until it is sent.",
-      "why": "",
+      "why": "A draft lasts only as long as the tab, because several teachers may fill in the survey on one shared staff computer.",
       "runs_on": "Browser, rendered by the Next.js server",
       "tech": [
         {
@@ -182,7 +182,7 @@
       "icon": "shield",
       "col": 0,
       "does": "Runs the sign-in handshake, matches the verified address to an invited manager and issues a signed session cookie.",
-      "why": "",
+      "why": "A genuine address is not an invitation. There is no open registration, so an address nobody invited is refused.",
       "runs_on": "Next.js server on Vercel",
       "tech": [
         {
@@ -217,7 +217,7 @@
       "icon": "filter",
       "col": 1,
       "does": "Checks the session on every manager request, decides which school and role it carries, and turns a school's own user away from administrator screens. Survey, health and machine routes have their own rules.",
-      "why": "",
+      "why": "It is the only place that holds the session, so it is where the choice of school can be trusted.",
       "runs_on": "Next.js server on Vercel",
       "tech": [
         {
@@ -250,7 +250,7 @@
       "icon": "api",
       "col": 2,
       "does": "Creates and changes rounds and questionnaires, for an administrator only. Closing a round, or a manual re-run, puts an analysis in the queue. It also asks the AI service for one suggested question.",
-      "why": "",
+      "why": "Closing a round is what asks for its analysis. While a round is open, a new answer could change the numbers in the middle of a run.",
       "runs_on": "Next.js server on Vercel",
       "tech": [
         {
@@ -290,7 +290,7 @@
       "icon": "api",
       "col": 3,
       "does": "Accepts anonymous answers for an active round, checks them against its questionnaire and saves them once.",
-      "why": "",
+      "why": "Anyone with the link can send answers without signing in, so the duplicate check is required and a round has an upper limit on responses.",
       "runs_on": "Next.js server on Vercel",
       "tech": [
         {
@@ -326,7 +326,7 @@
       "icon": "pulse",
       "col": 5,
       "does": "Reports whether the queue is moving and whether recent counters crossed an alert threshold, as statuses a monitor can read.",
-      "why": "",
+      "why": "Being stored is not being noticed. A plain status lets an ordinary uptime monitor raise the alarm.",
       "runs_on": "Next.js server on Vercel",
       "tech": [
         {
@@ -362,7 +362,7 @@
       "col": 1,
       "row": 1,
       "does": "Turns answers into scores and colours. Below the privacy threshold it returns a locked result with no details. The numbers of a finished round are stored and reused.",
-      "why": "",
+      "why": "A finished round no longer changes, so its numbers are calculated once and stored instead of being recalculated for every reader.",
       "runs_on": "Next.js server on Vercel",
       "tech": [
         {
@@ -431,7 +431,7 @@
       "col": 3,
       "row": 1,
       "does": "Hands queued analyses to workers. A worker holds a run through a short lease and must keep renewing it.",
-      "why": "",
+      "why": "The AI service has no database, so the app keeps the state of every run and a worker only holds it for a while.",
       "runs_on": "Next.js server on Vercel",
       "tech": [
         {
@@ -466,7 +466,7 @@
       "col": 4,
       "row": 1,
       "does": "Receives the finished map, checks it against the contract and against the app's own numbers, stores it, and serves it to the dashboard.",
-      "why": "",
+      "why": "A well-formed result is not yet a correct one. The app recalculates every number it owns and refuses a map that disagrees.",
       "runs_on": "Next.js server on Vercel",
       "tech": [
         {
@@ -501,7 +501,7 @@
       "icon": "pipeline",
       "col": 0,
       "does": "Runs the core checks and browser tests on every push, scans the code for security problems, and can deploy the app when started by hand.",
-      "why": "",
+      "why": "The core checks run on every branch, so a problem shows before the work reaches main.",
       "runs_on": "GitHub-hosted runners",
       "tech": [
         {
@@ -650,7 +650,7 @@
       "icon": "gear",
       "col": 3,
       "does": "Asks the app for work, fetches the round's aggregates, runs the analysis and sends the map back. It polls less often while the queue is empty.",
-      "why": "",
+      "why": "Each poll spends the app's hosting budget, so the worker asks less often while the queue is empty.",
       "runs_on": "Python container on Render",
       "tech": [
         {
@@ -723,7 +723,7 @@
       "icon": "send",
       "col": 5,
       "does": "The only path to the model. It paces requests, retries within a time budget and tells the model what was wrong with a refused answer.",
-      "why": "",
+      "why": "Every request to the model takes this one path, so none can quietly get weaker limits or retries.",
       "runs_on": "Python container on Render",
       "tech": [
         {
@@ -822,7 +822,7 @@
       "icon": "gauge",
       "col": 3,
       "does": "Counts sign-in and survey requests per hashed address. If the counter cannot be reached, the request is let through.",
-      "why": "",
+      "why": "If the counter is unreachable, requests pass. Letting a few guesses through is recoverable; locking a school out of its own dashboard is an outage we caused.",
       "runs_on": "Upstash Redis if configured, otherwise server memory",
       "tech": [
         {
@@ -879,7 +879,7 @@
       "icon": "contract",
       "col": 5,
       "does": "Versioned descriptions of what the app and the AI service send each other. Both sides read the same files.",
-      "why": "",
+      "why": "Both services read one file, so changing a score threshold is one edit and a release of both, not a code change in several places.",
       "runs_on": "JSON files read by both services",
       "tech": [
         {
@@ -1507,7 +1507,7 @@
       "name": "Durable job queue",
       "what": "Work waits in the database until a worker takes it, so a restart does not lose it.",
       "how": "A run is claimed with a conditional update and held by a lease. Heartbeats extend the lease; an expired one lets another worker take the run, up to a fixed number of attempts.",
-      "why": "",
+      "why": "Nobody has to notice that a worker died. If it goes quiet, its lease expires and the run is free again.",
       "nodes": [
         "job-queue",
         "job-api",
@@ -1524,7 +1524,7 @@
       "name": "Safe repeats",
       "what": "Sending the same thing twice has the effect of sending it once.",
       "how": "Unique keys cover a response token in a round and a request for an analysis. A repeated callback with the same content is recognised and answered as a success.",
-      "why": "",
+      "why": "A lost reply looks the same as a lost request, so the sender must be able to repeat it safely.",
       "nodes": [
         "survey-api",
         "postgres",
@@ -1560,7 +1560,7 @@
       "name": "Small-group suppression",
       "what": "A group too small to stay anonymous is hidden in breakdowns.",
       "how": "Cells below the threshold are hidden. More cells are hidden until none can be worked out by subtracting the others from a total.",
-      "why": "",
+      "why": "A round can be large enough while one cell in a table is a single teacher. Hiding only that cell is not enough: a total gives it away by subtraction.",
       "nodes": [
         "analytics",
         "manager-screens"
@@ -1575,7 +1575,7 @@
       "name": "Versioned contracts",
       "what": "The two services agree on message formats by version, so each can be released separately.",
       "how": "Shared files describe each version and what it supports. The app chooses the version it sends, and both sides read the capabilities instead of comparing numbers.",
-      "why": "",
+      "why": "A round analysed earlier must stay valid and keep its meaning, so an incompatible change becomes a new version.",
       "nodes": [
         "contracts",
         "mcp-endpoint",
@@ -1594,7 +1594,7 @@
       "name": "Verified AI output",
       "what": "The model writes words; the app decides the numbers.",
       "how": "Before storing a map, the app compares its scores, statuses, question texts and counts with its own calculation. Any difference refuses the whole map.",
-      "why": "",
+      "why": "Scores and statuses are facts the app owns. A map that drifted from them is refused, not stored.",
       "nodes": [
         "results-api",
         "analytics"
@@ -1609,7 +1609,7 @@
       "name": "Validate and repair",
       "what": "Text that breaks a rule is sent back with the reason, not accepted.",
       "how": "The validator marks the refused parts and the graph writes only those again. When attempts run out, newer contract versions allow a map with stated gaps.",
-      "why": "",
+      "why": "A stated gap is better than losing the whole round, so a school still gets every part that passed. A map with nothing written is a failed round.",
       "nodes": [
         "analysis-graph",
         "llm-transport"
@@ -1625,7 +1625,7 @@
       "name": "Paced model calls",
       "what": "Workers share one provider quota without exceeding it.",
       "how": "Each process books its turn per model. The app tells workers how many of them hold a lease, and each one slows down to its share. Retries stay within a time budget.",
-      "why": "",
+      "why": "The provider counts one quota per key. Two workers that each kept their own count would together send at twice the allowed pace.",
       "nodes": [
         "llm-transport",
         "job-worker",
@@ -1642,7 +1642,7 @@
       "name": "Ports and adapters",
       "what": "Business logic does not know which database or transport is behind it.",
       "how": "Every repository is built in one composition root and passed in. In the AI service, the runner receives its source, pipeline and destination the same way.",
-      "why": "",
+      "why": "Code that receives what it needs can be tested without setting up anything global first.",
       "nodes": [
         "postgres",
         "analytics",
@@ -1660,7 +1660,7 @@
       "name": "School isolation",
       "what": "A manager reaches only the schools they belong to.",
       "how": "The middleware sets the school, and two shared entry points check it again. When a platform administrator opens a school, the visit is recorded or the request is refused.",
-      "why": "",
+      "why": "The check sits at the two points every manager request passes, so a new route cannot forget it.",
       "nodes": [
         "middleware",
         "rounds-api",
@@ -1696,7 +1696,7 @@
       "name": "Built-in observability",
       "what": "The app records its own counters and errors, and can say when something is wrong.",
       "how": "Metrics and errors are saved after the response is sent. Public checks compare recent ones with thresholds and answer with an error status when one is crossed.",
-      "why": "",
+      "why": "Keeping events in our own database needs no extra account, secret or third-party package.",
       "nodes": [
         "health-checks",
         "postgres",
@@ -1713,7 +1713,7 @@
       "name": "Rules checked by code",
       "what": "Architecture rules are scripts that fail the build, not advice in a document.",
       "how": "Each check has its own test and runs in one verification command, both locally and on every push.",
-      "why": "",
+      "why": "A rule that no check runs is one nobody notices breaking.",
       "nodes": [
         "github-actions"
       ],

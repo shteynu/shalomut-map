@@ -12,9 +12,9 @@ inside it.
   opens `מפת הארכיטקטורה` from `/admin` and sees the parts of the system as a
   map, plays three real flows through it step by step, and reads the concepts
   and the versions in use. One data file drives it and a gate refuses the file
-  when an id, a path or a version stops matching the repository. The reasons
-  behind each part are still empty and are the owner's to write
-  (`PROJECT_CONTEXT.md` ADR-057).
+  when an id, a path or a version stops matching the repository. Twenty-six
+  of its thirty-eight parts also say why they are built that way; the other
+  twelve wait for the owner (`PROJECT_CONTEXT.md` ADR-057).
 - **The audit log has a reader.** Since 2026-08-24 a platform administrator
   opens `יומן פעולות` on any school and reads what was done in it — the action,
   the person, the time and the round, newest first, twenty-five at a time. Every
