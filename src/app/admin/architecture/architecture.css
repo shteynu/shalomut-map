@@ -1,0 +1,703 @@
+/* The architecture page. Everything is scoped under `.arch`: the screen is
+   English and left to right inside a Hebrew, right-to-left product. */
+
+.arch {
+  --arch-bg: #faf6ee;
+  --arch-surface: #fffdf8;
+  --arch-text: #2b2620;
+  --arch-muted: #655c50;
+  --arch-line: #d9cfbf;
+  --arch-lane-tint: 9%;
+  --arch-layer-0: #6a48b0;
+  --arch-layer-1: #1b66a6;
+  --arch-layer-2: #0a716c;
+  --arch-layer-3: #805a00;
+  --arch-layer-4: #ab3565;
+  --arch-layer-5: #3a7228;
+  --arch-on-color: #fff;
+  --arch-player-height: 108px;
+  --arch-panel-width: 332px;
+  --arch-head: 100px;
+
+  position: relative;
+  min-height: 100dvh;
+  padding: 0 16px;
+  background: var(--arch-bg);
+  color: var(--arch-text);
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.arch[data-theme="dark"] {
+  --arch-bg: #1b1916;
+  --arch-surface: #262320;
+  --arch-text: #f3ede2;
+  --arch-muted: #b9afa0;
+  --arch-line: #474038;
+  --arch-lane-tint: 13%;
+  --arch-layer-0: #b9a1f2;
+  --arch-layer-1: #82bdf0;
+  --arch-layer-2: #5cc9c0;
+  --arch-layer-3: #e0b252;
+  --arch-layer-4: #f192b5;
+  --arch-layer-5: #97cf80;
+  --arch-on-color: #1b1916;
+  color-scheme: dark;
+}
+
+.arch-view-play {
+  padding-bottom: calc(var(--arch-player-height) + 12px);
+}
+
+.arch :is(h1, h2, h3, p, ul, ol) {
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  letter-spacing: 0;
+}
+
+.arch :is(ul, ol) {
+  list-style: none;
+}
+
+.arch button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.arch :is(button, a, [tabindex="0"]):focus-visible {
+  outline: 3px solid var(--arch-layer-1);
+  outline-offset: 2px;
+}
+
+/* Header and choices */
+
+.arch-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 54px;
+}
+
+.arch .arch-header h1 {
+  flex: 1;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: inherit;
+}
+
+.arch-header nav {
+  display: flex;
+  gap: 4px;
+}
+
+.arch-tab,
+.arch-choice,
+.arch-chip {
+  min-height: 34px;
+  padding: 4px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  white-space: nowrap;
+}
+
+.arch-tab[aria-pressed="true"] {
+  background: var(--arch-text);
+  color: var(--arch-bg);
+}
+
+.arch-choices {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding-bottom: 8px;
+}
+
+.arch-choice {
+  border-color: var(--arch-line);
+  background: var(--arch-surface);
+}
+
+.arch-choice:hover,
+.arch-tab:hover:not([aria-pressed="true"]),
+.arch-chip:hover {
+  border-color: var(--arch-text);
+}
+
+.arch-choice[aria-pressed="true"] {
+  border-color: var(--arch-text);
+  box-shadow: inset 0 0 0 1px var(--arch-text);
+  font-weight: 600;
+}
+
+.arch-choices p {
+  margin-left: 10px;
+  color: var(--arch-muted);
+}
+
+.arch-icon-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--arch-line);
+  border-radius: 999px;
+  background: var(--arch-surface);
+  color: inherit;
+}
+
+/* Map */
+
+.arch-map {
+  outline: none;
+}
+
+.arch-map > svg {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - var(--arch-head) - var(--arch-player-height) - 12px);
+  min-height: 560px;
+}
+
+.arch-lane {
+  fill: color-mix(in srgb, var(--arch-color) var(--arch-lane-tint), var(--arch-bg));
+}
+
+.arch-map text {
+  font-family: inherit;
+  fill: var(--arch-text);
+}
+
+.arch-map .arch-lane-label {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--arch-color);
+}
+
+.arch-group {
+  fill: none;
+  stroke: var(--arch-muted);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+}
+
+.arch-group-label rect {
+  fill: var(--arch-bg);
+}
+
+.arch-map .arch-group-label text {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--arch-muted);
+}
+
+.arch-edge-line {
+  fill: none;
+  stroke: var(--arch-color);
+  stroke-width: 1.4;
+  opacity: 0.6;
+}
+
+.arch-arrow,
+.arch-dot {
+  fill: var(--arch-color);
+}
+
+.arch-edge-active .arch-edge-line {
+  stroke-width: 4;
+  opacity: 1;
+}
+
+.arch-edge-active .arch-dot {
+  fill: var(--arch-surface);
+  stroke: var(--arch-color);
+  stroke-width: 1.4;
+}
+
+.arch-node {
+  cursor: pointer;
+  outline: none;
+}
+
+.arch .arch-node:focus-visible {
+  outline: none;
+}
+
+.arch-node-focus {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2.5;
+}
+
+.arch-node:focus-visible .arch-node-focus {
+  stroke: var(--arch-text);
+}
+
+.arch-node-box {
+  fill: var(--arch-surface);
+  stroke: var(--arch-color);
+  stroke-width: 1.4;
+}
+
+.arch-node:hover .arch-node-box,
+.arch-node-selected .arch-node-box {
+  fill: color-mix(in srgb, var(--arch-color) 14%, var(--arch-surface));
+}
+
+.arch-node-active .arch-node-box {
+  stroke-width: 3.6;
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--arch-color) 75%, transparent));
+}
+
+.arch-node-icon {
+  color: var(--arch-color);
+}
+
+.arch-map .arch-node-label {
+  font-size: 12.8px;
+  font-weight: 600;
+}
+
+.arch-node-active .arch-node-label {
+  font-weight: 700;
+}
+
+.arch-badge circle {
+  fill: var(--arch-color);
+  stroke: var(--arch-surface);
+  stroke-width: 1.5;
+}
+
+.arch-map .arch-badge text {
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--arch-on-color);
+}
+
+.arch-badge-done circle {
+  fill: var(--arch-surface);
+  stroke: var(--arch-color);
+}
+
+.arch-badge-done path {
+  fill: none;
+  stroke: var(--arch-color);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.arch-pill {
+  pointer-events: none;
+}
+
+.arch-pill rect {
+  fill: var(--arch-color);
+}
+
+.arch-map .arch-pill text {
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--arch-on-color);
+}
+
+/* Panels: fixed, so nothing they hold can move the page */
+
+.arch-panel {
+  position: fixed;
+  z-index: 20;
+  top: var(--arch-head);
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  width: var(--arch-panel-width);
+  overflow: hidden;
+  border: 1px solid var(--arch-line);
+  border-radius: 18px;
+  background: var(--arch-surface);
+}
+
+.arch-panel-right {
+  right: 16px;
+}
+
+.arch-panel-left {
+  left: 16px;
+}
+
+.arch-view-play .arch-panel {
+  bottom: calc(var(--arch-player-height) + 12px);
+}
+
+.arch-details {
+  z-index: 21;
+  border-color: var(--arch-color);
+  box-shadow: 0 10px 34px rgb(0 0 0 / 22%);
+}
+
+.arch-details header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 14px 10px 18px;
+  background: color-mix(in srgb, var(--arch-color) 12%, var(--arch-surface));
+}
+
+.arch-eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--arch-color);
+}
+
+.arch .arch-panel h2 {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: inherit;
+}
+
+.arch .arch-panel h3 {
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--arch-muted);
+}
+
+.arch-panel-body {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  padding: 16px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.arch .arch-panel-body:focus-visible {
+  outline-offset: -4px;
+  border-radius: 16px;
+}
+
+.arch-panel li + li {
+  margin-top: 4px;
+}
+
+.arch-panel code {
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+/* Concepts: the map stands beside the panel, clear of it */
+
+.arch-view-concepts {
+  --arch-head: 134px;
+}
+
+.arch-view-concepts .arch-map {
+  margin-right: calc(var(--arch-panel-width) + 14px);
+}
+
+.arch-view-concepts .arch-choices {
+  flex-wrap: wrap;
+}
+
+.arch-view-concepts .arch-choice {
+  min-height: 32px;
+  padding-inline: 11px;
+  font-size: 14px;
+}
+
+/* The space for bold text is always taken, so choosing one moves no other. */
+.arch-view-concepts .arch-choice[aria-pressed="true"] {
+  font-weight: 400;
+  background: var(--arch-text);
+  color: var(--arch-bg);
+}
+
+.arch-view-concepts .arch-map > svg {
+  height: calc(100dvh - var(--arch-head) - 12px);
+}
+
+/* Player */
+
+.arch-player {
+  position: fixed;
+  z-index: 30;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  height: var(--arch-player-height);
+  padding: 0 24px;
+  background: #211d19;
+  color: #f7f1e6;
+}
+
+.arch[data-theme="dark"] .arch-player {
+  border-top: 1px solid var(--arch-line);
+  background: #0f0e0c;
+}
+
+.arch-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.arch-controls button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #5a5146;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.arch-controls button:hover {
+  background: #3a332c;
+}
+
+.arch-controls .arch-play-button {
+  width: 48px;
+  height: 48px;
+  border-color: #f7f1e6;
+  background: #f7f1e6;
+  color: #211d19;
+}
+
+.arch-controls .arch-play-button:hover {
+  background: #fff;
+}
+
+.arch .arch-player button:focus-visible {
+  outline-color: #ffd479;
+}
+
+.arch .arch-caption h2 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: inherit;
+}
+
+.arch-caption h2 span {
+  margin-right: 6px;
+  color: #ffd479;
+  font-variant-numeric: tabular-nums;
+}
+
+.arch-caption p {
+  max-width: 80ch;
+  text-wrap: pretty;
+  color: #e4dccd;
+}
+
+.arch-timeline {
+  display: flex;
+}
+
+.arch-timeline button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.arch-timeline button::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: 2px solid #a99e8e;
+  border-radius: 999px;
+}
+
+.arch-timeline .arch-dot-done::before {
+  background: #a99e8e;
+}
+
+.arch-timeline button:hover::before {
+  border-color: #fff;
+}
+
+.arch-timeline [aria-current="step"]::before {
+  width: 16px;
+  height: 16px;
+  border-color: #ffd479;
+  background: #ffd479;
+}
+
+/* Tech stack */
+
+.arch-stack {
+  max-width: 1080px;
+  margin: 8px auto 0;
+  padding-bottom: 40px;
+  overflow-x: auto;
+}
+
+.arch-stack table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.arch-stack :is(th, td) {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--arch-line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.arch-stack thead th {
+  color: var(--arch-muted);
+}
+
+.arch-stack tbody th[scope="row"] {
+  font-weight: 600;
+}
+
+.arch-stack .arch-stack-layer {
+  padding-top: 10px;
+  background: color-mix(in srgb, var(--arch-color) 12%, var(--arch-bg));
+  color: var(--arch-color);
+  font-weight: 700;
+}
+
+.arch-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.arch-chip {
+  min-height: 28px;
+  padding: 1px 11px;
+  border-color: var(--arch-line);
+  background: var(--arch-surface);
+}
+
+/* Narrow windows: the map keeps a readable size and scrolls sideways */
+
+@media (max-width: 1100px) {
+  .arch-map {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .arch-map > svg,
+  .arch-view-concepts .arch-map > svg {
+    width: 1120px;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .arch {
+    --arch-player-height: 214px;
+    padding-inline: 12px;
+  }
+
+  .arch-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    height: auto;
+    padding: 10px 0;
+  }
+
+  .arch-header nav {
+    order: 1;
+    width: 100%;
+  }
+
+  .arch-tab {
+    flex: 1;
+    border-color: var(--arch-line);
+  }
+
+  .arch-view-play .arch-choices {
+    flex-wrap: wrap;
+  }
+
+  /* Twelve concepts would push the map off the screen, so here they scroll. */
+  .arch-view-concepts .arch-choices {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .arch-view-concepts .arch-choice {
+    flex: none;
+  }
+
+  .arch-choices p {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .arch-panel,
+  .arch-view-play .arch-panel {
+    top: auto;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    height: 40dvh;
+  }
+
+  .arch-view-concepts {
+    padding-bottom: calc(40dvh + 24px);
+  }
+
+  .arch-view-concepts .arch-map {
+    margin-right: 0;
+  }
+
+  .arch-player {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 6px;
+    padding: 12px 14px;
+  }
+
+  .arch-controls {
+    justify-content: center;
+  }
+
+  .arch-caption {
+    height: 100px;
+    overflow-y: auto;
+  }
+
+  .arch-caption p {
+    font-size: 14.5px;
+  }
+
+  .arch-timeline {
+    justify-content: center;
+  }
+
+  .arch-timeline button {
+    height: 28px;
+  }
+}

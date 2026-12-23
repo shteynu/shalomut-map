@@ -295,6 +295,9 @@ export function AdminConsole({
         <a className="secondary-button" href={routes.adminActivity}>
           יומן הפלטפורמה
         </a>
+        <a className="secondary-button" href={routes.adminArchitecture}>
+          מפת הארכיטקטורה
+        </a>
       </section>
 
       {unattached.people.length > 0 ? (

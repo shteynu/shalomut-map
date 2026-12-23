@@ -125,6 +125,10 @@ const RULES = [
       /^ai-analytics-service\/(pyproject\.toml|requirements.*\.txt)$/.test(file) ||
       file === 'Dockerfile',
   },
+  {
+    gate: 'lint:architecture-map',
+    when: (file) => file.startsWith('src/lib/architecture/') && file.endsWith('.json'),
+  },
   { gate: 'lint:docs-publish', when: (file) => file.startsWith('scripts/publish-doc') },
 ];
 

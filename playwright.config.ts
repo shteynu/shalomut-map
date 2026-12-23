@@ -124,13 +124,13 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-      // Two specs need the server with no password door; see TENANT_PORT above.
-      testIgnore: /(tenant-boundary|administrator-console)\.spec\.ts/u,
+      // Three specs need the server with no password door; see TENANT_PORT above.
+      testIgnore: /(tenant-boundary|administrator-console|architecture-page)\.spec\.ts/u,
     },
     {
       name: 'tenant-boundary',
       use: { ...devices['Desktop Chrome'], baseURL: TENANT_BASE_URL },
-      testMatch: /(tenant-boundary|administrator-console)\.spec\.ts/u,
+      testMatch: /(tenant-boundary|administrator-console|architecture-page)\.spec\.ts/u,
     },
     /*
      * The respondent path, again, on a phone.
