@@ -217,6 +217,12 @@ under "Live plans" above:
   decisions, not a task queue. Code-level claims are labelled `[verified]` and
   checked in this repository; market, legal and psychometric claims are labelled
   `[researched]` and are unconfirmed leads;
+- [`funding-options-2026-12-24.md`](funding-options-2026-12-24.md) — dated
+  overview, in Russian, of grants, accelerators and credit programmes the
+  project could apply to, with deadlines, conditions and what was ruled out.
+  **Not for implementation**: deadlines expire, so re-check the official page
+  before acting on a row. Rows are labelled `[проверено]` when read on that
+  page on the date in the name and `[по исследованию]` when they were not;
 - [`ai-service-incidental-findings-2026-08-09.md`](ai-service-incidental-findings-2026-08-09.md)
   — defects and drift found during that study. Deferred by owner decision on
   2026-08-09, then all seven fixed the same day; the file records what each one
